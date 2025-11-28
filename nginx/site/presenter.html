@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MDS Presenter</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        /* === LOGIN SCREEN === */
+        #loginContainer {
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        #loginContainer h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        .info-text {
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* === PRESENTER SCREEN === */
+        #presenterContainer {
+            display: none;
+        }
+
+        .presenter-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .presenter-header h1 {
+            font-size: 1.8em;
+        }
+
+        .header-status {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.2);
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .presenter-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* Video preview */
+        .video-section {
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            min-height: 400px;
+        }
+
+        #localVideo {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .video-title {
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .live-indicator {
+            background: #dc3545;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Control panel */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .control-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .control-card h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-start {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            background: #218838;
+        }
+
+        .btn-stop {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            background: #c82333;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #333;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .device-select {
+            margin-bottom: 10px;
+        }
+
+        .device-select label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .device-select select {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .media-status-box {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1024px) {
+            .presenter-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- === LOGIN SCREEN === -->
+        <div id="loginContainer">
+            <h1>🎥 MDS Presenter</h1>
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="presenterName">Jméno presentera</label>
+                    <input type="text" id="presenterName" placeholder="Zadejte své jméno">
+                </div>
+                
+                <div class="form-group">
+                    <label for="presenterCode">Kód místnosti</label>
+                    <input type="text" id="presenterCode" placeholder="Zadejte kód" value="mds2025">
+                </div>
+
+                <button id="joinPresenterBtn" class="btn">Připojit se</button>
+                
+                <div class="error-message" id="presenterLoginError"></div>
+                
+                <p class="info-text">
+                    Po připojení budete požádáni o povolení přístupu ke kameře a mikrofonu.
+                </p>
+            </div>
+        </div>
+
+        <!-- === PRESENTER SCREEN === -->
+        <div id="presenterContainer">
+            <!-- Header -->
+            <div class="presenter-header">
+                <h1>🎥 MDS Presenter</h1>
+                <div class="header-status">
+                    <span class="status-badge" id="streamStatus">⚪ Offline</span>
+                    <span class="status-badge">👥 <span id="viewerCount">0</span> diváků</span>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="presenter-content">
+                <!-- Video Preview -->
+                <div>
+                    <div class="video-section">
+                        <video id="localVideo" autoplay playsinline muted></video>
+                        <div class="video-overlay">
+                            <div class="video-title">📹 Váš stream</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Panel -->
+                <div class="control-panel">
+                    <!-- Stream Controls -->
+                    <div class="control-card">
+                        <h3>🎬 Ovládání streamu</h3>
+                        <div class="control-buttons">
+                            <button id="startStreamBtn" class="control-btn btn-start">
+                                ▶️ Spustit stream
+                            </button>
+                            <button id="stopStreamBtn" class="control-btn btn-stop" disabled>
+                                ⏹️ Zastavit stream
+                            </button>
+                            <button id="muteBtn" class="control-btn" style="background: #ffc107;" disabled>
+                                🎤 Ztlumit mikrofon
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Media Devices -->
+                    <div class="control-card">
+                        <h3>🎥 Zařízení</h3>
+                        
+                        <div class="device-select">
+                            <label for="cameraSelect">Kamera:</label>
+                            <select id="cameraSelect">
+                                <option>Načítání...</option>
+                            </select>
+                        </div>
+
+                        <div class="device-select">
+                            <label for="microphoneSelect">Mikrofon:</label>
+                            <select id="microphoneSelect">
+                                <option>Načítání...</option>
+                            </select>
+                        </div>
+
+                        <div class="media-status-box" id="mediaStatus">
+                            ⚪ Čeká se na přihlášení...
+                        </div>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="control-card">
+                        <h3>📊 Statistiky</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-label">Diváci</div>
+                                <div class="stat-value" id="viewerCountLarge">0</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Status</div>
+                                <div class="stat-value" style="font-size: 1.2em;">⚪</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="control-card">
+                        <h3>ℹ️ Informace</h3>
+                        <div style="font-size: 0.9em; color: #666; line-height: 1.6;">
+                            <p><strong>Kód místnosti:</strong> mds2025</p>
+                            <p><strong>Stream URL:</strong> rtmp://localhost:1936/live</p>
+                            <p style="margin-top: 10px;">
+                                Váš stream je přenášen přes WebRTC k divákům v reálném čase.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="presenter.js"></script>
+</body>
+</html>
